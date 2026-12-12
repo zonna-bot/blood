@@ -677,6 +677,52 @@
             font-size: 12px;
             line-height: 1.5;
         }
+
+        /* ===== 加大加粗版（iPhone 15 Pro Max 友善） ===== */
+        body { font-size: 20px; font-weight: 600; }
+        button, input, textarea, select { font-weight: 700; }
+        header h1 { font-size: 30px; font-weight: 700; }
+        header p { font-size: 17px; font-weight: 600; }
+        #syncBadge { font-size: 16px; }
+        .nav-tabs { gap: 6px; }
+        .nav-tabs button { font-size: 19px; font-weight: 700; padding: 14px 10px; }
+        .time-btn { font-size: 22px; font-weight: 700; padding: 18px 14px; }
+        #nowClock { font-size: 17px !important; font-weight: 600; }
+        .input-card h2 { font-size: 22px; font-weight: 700; }
+        .date-select label { font-size: 19px; font-weight: 700; }
+        .date-select input, .input-field input { font-size: 24px; font-weight: 700; padding: 14px; }
+        .input-field label { font-size: 18px; font-weight: 700; }
+        .measurement-group h3 { font-size: 19px; font-weight: 700; }
+        .btn-submit, .btn-reset { font-size: 22px; font-weight: 700; padding: 18px 16px; }
+        .record-date-text { font-size: 24px; font-weight: 700; }
+        .record-date-sub { font-size: 17px; font-weight: 600; }
+        .btn-small { font-size: 18px; font-weight: 700; padding: 10px 16px; }
+        .time-label { font-size: 18px; font-weight: 700; }
+        .measurement-item-label { font-size: 16px; font-weight: 600; }
+        .measurement-item-value { font-size: 24px; font-weight: 700; }
+        .measurement-item-hr { font-size: 17px; font-weight: 600; }
+        .measurement-item-value small { font-size: 15px; font-weight: 600; }
+        .stats-table th { font-size: 16px; font-weight: 700; padding: 12px 3px; }
+        .stats-table td { font-size: 20px; font-weight: 700; padding: 16px 3px; }
+        .stat-date { font-weight: 700; }
+        .settings-card h3 { font-size: 21px; font-weight: 700; }
+        .settings-info { font-size: 18px; font-weight: 600; }
+        .settings-button { font-size: 20px; font-weight: 700; padding: 16px; }
+        .cloud-status { font-size: 18px; font-weight: 600; }
+        .cloud-error { font-size: 17px; font-weight: 600; }
+        #cloudConfigText { font-size: 16px; }
+        .cloud-help summary { font-size: 19px; font-weight: 700; }
+        .cloud-help pre { font-size: 13px; font-weight: 500; }
+        .modal-content h2 { font-size: 22px; font-weight: 700; }
+        .modal-content label { font-size: 18px; font-weight: 700; }
+        .modal-content input { font-size: 20px; font-weight: 700; }
+
+        /* 分頁：資訊放上排，兩顆大按鈕放下排 */
+        .pager { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .pager-info { grid-column: 1 / -1; order: -1; }
+        .pager-info strong { font-size: 22px; font-weight: 700; }
+        .pager-info span { font-size: 17px; font-weight: 600; }
+        .pager-btn { font-size: 22px; font-weight: 700; padding: 18px 8px; }
     </style>
 </head>
 <body>
@@ -1252,15 +1298,15 @@ service cloud.firestore {
                 if (record.am) {
                     html += `
                         <div class="edit-time-section" data-time="am">
-                            <h3 style="font-size: 14px; margin-bottom: 12px; font-weight: 600;">早上</h3>
+                            <h3 style="font-size: 19px; margin-bottom: 12px; font-weight: 700;">早上</h3>
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
-                                <input type="number" id="editAmSys1" value="${record.am.m1.sys}" placeholder="收縮壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editAmDia1" value="${record.am.m1.dia}" placeholder="舒張壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editAmHr1" value="${record.am.m1.hr || ''}" placeholder="心跳" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editAmSys1" value="${record.am.m1.sys}" placeholder="收縮壓" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editAmDia1" value="${record.am.m1.dia}" placeholder="舒張壓" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editAmHr1" value="${record.am.m1.hr || ''}" placeholder="心跳" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
                                 <div></div>
-                                <input type="number" id="editAmSys2" value="${record.am.m2.sys || ''}" placeholder="收縮壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editAmDia2" value="${record.am.m2.dia || ''}" placeholder="舒張壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editAmHr2" value="${record.am.m2.hr || ''}" placeholder="心跳(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editAmSys2" value="${record.am.m2.sys || ''}" placeholder="收縮壓(選填)" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editAmDia2" value="${record.am.m2.dia || ''}" placeholder="舒張壓(選填)" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editAmHr2" value="${record.am.m2.hr || ''}" placeholder="心跳(選填)" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
                             </div>
                         </div>
                     `;
@@ -1270,30 +1316,30 @@ service cloud.firestore {
                 if (record.pm) {
                     html += `
                         <div class="edit-time-section" data-time="pm" style="display: none;">
-                            <h3 style="font-size: 14px; margin-bottom: 12px; font-weight: 600;">晚上</h3>
+                            <h3 style="font-size: 19px; margin-bottom: 12px; font-weight: 700;">晚上</h3>
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
-                                <input type="number" id="editPmSys1" value="${record.pm.m1.sys}" placeholder="收縮壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editPmDia1" value="${record.pm.m1.dia}" placeholder="舒張壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editPmHr1" value="${record.pm.m1.hr || ''}" placeholder="心跳" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmSys1" value="${record.pm.m1.sys}" placeholder="收縮壓" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editPmDia1" value="${record.pm.m1.dia}" placeholder="舒張壓" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editPmHr1" value="${record.pm.m1.hr || ''}" placeholder="心跳" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
                                 <div></div>
-                                <input type="number" id="editPmSys2" value="${record.pm.m2.sys || ''}" placeholder="收縮壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editPmDia2" value="${record.pm.m2.dia || ''}" placeholder="舒張壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editPmHr2" value="${record.pm.m2.hr || ''}" placeholder="心跳(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmSys2" value="${record.pm.m2.sys || ''}" placeholder="收縮壓(選填)" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editPmDia2" value="${record.pm.m2.dia || ''}" placeholder="舒張壓(選填)" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editPmHr2" value="${record.pm.m2.hr || ''}" placeholder="心跳(選填)" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
                             </div>
                         </div>
                     `;
                 } else {
                     html += `
                         <div class="edit-time-section" data-time="pm">
-                            <h3 style="font-size: 14px; margin-bottom: 12px; font-weight: 600;">晚上</h3>
+                            <h3 style="font-size: 19px; margin-bottom: 12px; font-weight: 700;">晚上</h3>
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
-                                <input type="number" id="editPmSys1" placeholder="收縮壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editPmDia1" placeholder="舒張壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editPmHr1" placeholder="心跳" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmSys1" placeholder="收縮壓" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editPmDia1" placeholder="舒張壓" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editPmHr1" placeholder="心跳" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
                                 <div></div>
-                                <input type="number" id="editPmSys2" placeholder="收縮壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editPmDia2" placeholder="舒張壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
-                                <input type="number" id="editPmHr2" placeholder="心跳(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmSys2" placeholder="收縮壓(選填)" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editPmDia2" placeholder="舒張壓(選填)" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
+                                <input type="number" id="editPmHr2" placeholder="心跳(選填)" style="padding: 12px; font-size: 20px; border: 1px solid var(--border); border-radius: 8px;">
                             </div>
                         </div>
                     `;
@@ -1450,7 +1496,7 @@ service cloud.firestore {
 
                     html += `
                         <tr>
-                            <td class="stat-date">${record.date}</td>
+                            <td class="stat-date">${record.date.slice(5).replace('-', '/')}</td>
                             <td>${amSys}/${amDia}</td>
                             <td>${amHr}</td>
                             <td>${pmSys}/${pmDia}</td>

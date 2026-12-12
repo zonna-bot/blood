@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#D4C5B0">
+    <title>血壓紀錄簿</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #D4C5B0;      /* 暖米色 */
+            --secondary: #E8DCC8;    /* 淡米色 */
+            --accent: #D9C8C3;       /* 淡粉 */
+            --text: #4A4A48;         /* 暖灰 */
+            --light-bg: #F5F3F0;     /* 淡背景 */
+            --border: #E0D5CC;       /* 淡邊界 */
+            --success: #B8C4B0;      /* 淡綠 */
+            --warning: #D9B8A0;      /* 淡橘 */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 30px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        header p {
+            font-size: 13px;
+            color: rgba(74, 74, 72, 0.7);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .nav-tabs button {
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(74, 74, 72, 0.6);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-tabs button.active {
+            color: var(--text);
+            border-bottom-color: var(--primary);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 輸入頁面 */
+        .time-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .time-btn {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .time-btn.active {
+            background: var(--secondary);
+            border-color: var(--primary);
+        }
+
+        .input-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+
+        .input-card h2 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: var(--text);
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .date-select {
+            margin-bottom: 24px;
+        }
+
+        .date-select label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .date-select input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            background: var(--light-bg);
+            color: var(--text);
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 16px;
+        }
+
+        .input-field label {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: rgba(74, 74, 72, 0.8);
+        }
+
+        .input-field input {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 15px;
+            background: var(--light-bg);
+            color: var(--text);
+        }
+
+        .bp-input {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .bp-input .input-field {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .bp-slash {
+            font-size: 20px;
+            color: var(--text);
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .measurement-group {
+            background: var(--light-bg);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .measurement-group h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 197, 176, 0.3);
+        }
+
+        .btn-reset {
+            background: var(--light-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-reset:hover {
+            background: var(--border);
+        }
+
+        /* 紀錄頁面 */
+        .records-container {
+            display: grid;
+            gap: 16px;
+        }
+
+        .record-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .record-date-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .record-date-sub {
+            font-size: 12px;
+            color: rgba(74, 74, 72, 0.6);
+            margin-top: 2px;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+
+        .btn-edit {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-delete {
+            background: var(--warning);
+            color: white;
+        }
+
+        .time-display {
+            margin-bottom: 12px;
+        }
+
+        .time-display:last-child {
+            margin-bottom: 0;
+        }
+
+        .time-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+            display: inline-block;
+            background: var(--secondary);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .measurement-items {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .measurement-item {
+            background: var(--light-bg);
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .measurement-item.pm {
+            border-left-color: var(--accent);
+        }
+
+        .measurement-item-label {
+            font-size: 11px;
+            color: rgba(74, 74, 72, 0.7);
+            margin-bottom: 4px;
+        }
+
+        .measurement-item-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .measurement-item-value small {
+            font-size: 11px;
+            margin-left: 2px;
+            font-weight: 400;
+        }
+
+        .measurement-item-hr {
+            font-size: 11px;
+            color: rgba(74, 74, 72, 0.6);
+            margin-top: 2px;
+        }
+
+        /* 統計頁面 */
+        .stats-table {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .stats-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .stats-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stats-table td {
+            padding: 12px 8px;
+            text-align: center;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stats-table tr:hover {
+            background: var(--light-bg);
+        }
+
+        .stat-date {
+            text-align: left;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* 設定頁面 */
+        .settings-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
+        }
+
+        .settings-card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-button {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .settings-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 197, 176, 0.3);
+        }
+
+        .settings-button.danger {
+            background: var(--warning);
+        }
+
+        .settings-info {
+            font-size: 13px;
+            color: rgba(74, 74, 72, 0.7);
+            background: var(--light-bg);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(74, 74, 72, 0.6);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* 模態 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: var(--text);
+            font-size: 18px;
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--light-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .success-message {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+            z-index: 2000;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        #importFile {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px;
+            }
+
+            header {
+                padding: 24px 16px;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .measurement-items {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== 大字體（長輩友善）與襯線字型 ===== */
+        body {
+            font-family: 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', 'Songti TC', 'PMingLiU', serif;
+            font-size: 17px;
+        }
+        button, input, textarea, select { font-family: inherit; }
+        header p { font-size: 15px; }
+        #syncBadge { margin-top: 6px; font-size: 14px; }
+        .nav-tabs button { font-size: 17px; padding: 14px 14px; }
+        .time-btn { font-size: 18px; padding: 14px; }
+        .input-card h2 { font-size: 19px; }
+        .date-select label { font-size: 16px; }
+        .date-select input, .input-field input { font-size: 18px; padding: 12px; }
+        .input-field label { font-size: 15px; }
+        .measurement-group h3 { font-size: 16px; }
+        .record-date-text { font-size: 20px; }
+        .record-date-sub { font-size: 14px; }
+        .btn-small { font-size: 15px; padding: 8px 14px; }
+        .time-label { font-size: 15px; }
+        .measurement-item-label { font-size: 13px; }
+        .measurement-item-value { font-size: 19px; }
+        .measurement-item-hr { font-size: 14px; }
+        .stats-table th { font-size: 14px; padding: 14px 6px; }
+        .stats-table td { font-size: 16px; padding: 16px 6px; }
+        .settings-card h3 { font-size: 17px; }
+        .settings-info { font-size: 15px; }
+        .settings-button { font-size: 17px; }
+
+        /* ===== 分頁（每頁 7 筆） ===== */
+        .pager {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px;
+            align-items: center;
+            margin: 16px 0;
+        }
+        .pager-btn {
+            padding: 14px 8px;
+            font-size: 18px;
+            font-weight: 600;
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        .pager-btn:not(:disabled):hover { background: var(--secondary); }
+        .pager-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .pager-info { text-align: center; line-height: 1.4; }
+        .pager-info strong { display: block; font-size: 18px; }
+        .pager-info span { font-size: 14px; color: rgba(74, 74, 72, 0.7); }
+
+        /* ===== 雲端備份卡片 ===== */
+        .cloud-status {
+            white-space: pre-line;
+            font-size: 16px;
+            background: var(--light-bg);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .cloud-error {
+            display: none;
+            font-size: 15px;
+            color: #7A4B36;
+            background: #F3E4DC;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .cloud-error.show { display: block; }
+        #cloudConfigText {
+            width: 100%;
+            min-height: 130px;
+            padding: 10px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--light-bg);
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+        .settings-button.secondary {
+            background: var(--light-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .cloud-help summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+        .cloud-help ol { margin: 10px 0 10px 22px; }
+        .cloud-help li { margin-bottom: 6px; }
+        .cloud-help pre {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 10px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>♥️ 血壓紀錄簿</h1>
+            <p>每天早晚各測量2次，自動計算平均值</p>
+            <p id="syncBadge">☁️ 雲端：載入中</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="nav-btn active" data-tab="input">新增紀錄</button>
+            <button class="nav-btn" data-tab="records">日期檢視</button>
+            <button class="nav-btn" data-tab="stats">統計表</button>
+            <button class="nav-btn" data-tab="settings">備份</button>
+        </div>
+
+        <!-- 新增紀錄頁面 -->
+        <div class="page active" id="input">
+            <div class="time-selector">
+                <button class="time-btn active" data-time="am">🌅 早上</button>
+                <button class="time-btn" data-time="pm">🌙 晚上</button>
+            </div>
+
+            <div class="input-card">
+                <h2 id="timeTitle">🌅 早上測量</h2>
+                <div id="nowClock" style="font-size:14px;color:rgba(74,74,72,0.75);margin:-8px 0 16px;"></div>
+                
+                <div class="date-select">
+                    <label>日期</label>
+                    <input type="date" id="inputDate" />
+                </div>
+
+                <div class="measurement-group">
+                    <h3>第1次測量</h3>
+                    <div class="bp-input">
+                        <div class="input-field">
+                            <label>收縮壓</label>
+                            <input type="number" id="sys1" placeholder="120" min="60" max="180">
+                        </div>
+                        <div class="bp-slash">/</div>
+                        <div class="input-field">
+                            <label>舒張壓</label>
+                            <input type="number" id="dia1" placeholder="80" min="40" max="120">
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label>心跳</label>
+                        <input type="number" id="hr1" placeholder="70" min="40" max="150">
+                    </div>
+                </div>
+
+                <div class="measurement-group">
+                    <h3>第2次測量</h3>
+                    <div class="bp-input">
+                        <div class="input-field">
+                            <label>收縮壓</label>
+                            <input type="number" id="sys2" placeholder="120" min="60" max="180">
+                        </div>
+                        <div class="bp-slash">/</div>
+                        <div class="input-field">
+                            <label>舒張壓</label>
+                            <input type="number" id="dia2" placeholder="80" min="40" max="120">
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label>心跳</label>
+                        <input type="number" id="hr2" placeholder="70" min="40" max="150">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-reset" id="resetBtn">清空</button>
+                    <button class="btn-submit" id="submitBtn">保存紀錄</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日期檢視頁面 -->
+        <div class="page" id="records">
+            <div id="recordsPagerTop"></div>
+            <div class="records-container" id="recordsList"></div>
+            <div id="recordsPagerBottom"></div>
+        </div>
+
+        <!-- 統計表頁面 -->
+        <div class="page" id="stats">
+            <div id="statsPagerTop"></div>
+            <div class="stats-table" id="statsTable"></div>
+            <div id="statsPagerBottom"></div>
+        </div>
+
+        <!-- 備份頁面 -->
+        <div class="page" id="settings">
+            <div class="settings-card" id="cloudCard">
+                <h3>☁️ 雲端備份（Firestore）</h3>
+                <div class="cloud-status" id="cloudStatus">載入中…</div>
+                <div class="cloud-error" id="cloudError"></div>
+
+                <div id="cloudConfigBox" style="display:none;">
+                    <textarea id="cloudConfigText" placeholder="把 Firebase 的 firebaseConfig 整段貼在這裡，例如：&#10;const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  authDomain: &quot;...&quot;,&#10;  projectId: &quot;...&quot;,&#10;  ...&#10;};"></textarea>
+                    <button class="settings-button" id="cloudSaveCfgBtn">儲存雲端設定</button>
+                </div>
+
+                <button class="settings-button" id="cloudLoginBtn" style="display:none;">使用 Google 帳號登入</button>
+                <button class="settings-button" id="cloudSyncBtn" style="display:none;">🔄 立即同步</button>
+                <button class="settings-button secondary" id="cloudLogoutBtn" style="display:none;">登出</button>
+                <button class="settings-button secondary" id="cloudResetCfgBtn" style="display:none;">更換 Firebase 設定</button>
+
+                <details class="settings-info cloud-help">
+                    <summary>第一次設定怎麼做？</summary>
+                    <ol>
+                        <li>到 Firebase 主控台建立專案，新增「網頁應用程式」，複製 <b>firebaseConfig</b> 貼到上面的框框。</li>
+                        <li>Authentication → 登入方式 → 啟用「Google」。</li>
+                        <li>Authentication → 設定 → 授權網域 → 加入存放這個網頁的網域。</li>
+                        <li>Firestore Database → 建立資料庫 → 規則 → 貼上下面的規則並發布。</li>
+                        <li>網頁需用 https 網址開啟（例如 Firebase Hosting、GitHub Pages）；直接點開檔案無法使用 Google 登入。</li>
+                    </ol>
+<pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid;
+    }
+  }
+}</pre>
+                </details>
+            </div>
+
+            <div class="settings-card">
+                <h3>📤 匯出備份</h3>
+                <button class="settings-button" id="exportBtn">下載備份檔案</button>
+                <div class="settings-info">
+                    將所有紀錄匯出為 JSON 檔案，可用於備份或轉移
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h3>📥 匯入備份</h3>
+                <button class="settings-button" id="importBtn">選擇備份檔案</button>
+                <input type="file" id="importFile" accept=".json" />
+                <div class="settings-info">
+                    選擇之前下載的備份檔案進行還原
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h3>⚠️ 危險區域</h3>
+                <button class="settings-button danger" id="clearBtn">清空這支手機的紀錄</button>
+                <div class="settings-info">
+                    只會清空這支手機上的紀錄，雲端備份不會被刪除；已登入雲端的話，下次同步會從雲端還原
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 編輯模態 -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h2 id="editTitle">編輯紀錄</h2>
+            <div id="editFormContainer"></div>
+            <div class="modal-buttons">
+                <button class="btn-secondary" onclick="closeEditModal()">取消</button>
+                <button class="btn-primary" id="saveEditBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提示 -->
+    <div class="success-message" id="successMsg">✓ 紀錄已保存</div>
+
+    <script>
+        // IndexedDB 初始化
+        let db;
+        let currentTime = 'am'; // am 或 pm
+        const dbName = 'BloodPressureDB';
+        const storeName = 'records';
+
+        // ===== 工具：資料庫就緒、7 筆分頁、待同步清單 =====
+        window.dbReady = new Promise(res => { window._dbReadyResolve = res; });
+
+        const PAGE_SIZE = 7;
+        let recordsPage = 1;
+        let statsPage = 1;
+
+        // 紀錄由新到舊排好後傳入；第 1 頁＝最新的 7 筆
+        function paginate(listDesc, page) {
+            const total = Math.max(1, Math.ceil(listDesc.length / PAGE_SIZE));
+            const p = Math.min(Math.max(1, page), total);
+            return { items: listDesc.slice((p - 1) * PAGE_SIZE, p * PAGE_SIZE), page: p, total };
+        }
+
+        function renderPager(kind, pg) {
+            const top = document.getElementById(kind + 'PagerTop');
+            const bottom = document.getElementById(kind + 'PagerBottom');
+            if (!top || !bottom) return;
+            if (!pg || pg.total <= 1) {
+                top.innerHTML = '';
+                bottom.innerHTML = '';
+                return;
+            }
+            const fmt = d => d.slice(5).replace('-', '/');
+            const newest = fmt(pg.items[0].date);
+            const oldest = fmt(pg.items[pg.items.length - 1].date);
+            const html = `
+                <div class="pager">
+                    <button type="button" class="pager-btn" data-pager="${kind}" data-dir="-1" ${pg.page <= 1 ? 'disabled' : ''}>◀ 上一頁</button>
+                    <div class="pager-info">
+                        <strong>第 ${pg.page} / ${pg.total} 頁</strong>
+                        <span>${oldest} ～ ${newest}${pg.page === 1 ? '（最新）' : ''}</span>
+                    </div>
+                    <button type="button" class="pager-btn" data-pager="${kind}" data-dir="1" ${pg.page >= pg.total ? 'disabled' : ''}>下一頁 ▶</button>
+                </div>`;
+            top.innerHTML = html;
+            bottom.innerHTML = html;
+        }
+
+        const PENDING_KEY = 'bp_pending';
+        function getPending() {
+            try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function setPending(p) {
+            try { localStorage.setItem(PENDING_KEY, JSON.stringify(p)); } catch (e) {}
+        }
+        function markPending(date) {
+            const p = getPending();
+            p[date] = Date.now();
+            setPending(p);
+        }
+        function clearPendingIfSame(date, ts) {
+            const p = getPending();
+            if (p[date] === ts) { delete p[date]; setPending(p); }
+        }
+        function scheduleSync() {
+            if (window.Cloud) window.Cloud.scheduleSync();
+        }
+
+        // ===== 工具：以日期為鍵的本機存取（雲端同步用） =====
+        function dbAll() {
+            return new Promise((resolve, reject) => {
+                const r = db.transaction([storeName], 'readonly').objectStore(storeName).getAll();
+                r.onsuccess = () => resolve(r.result);
+                r.onerror = () => reject(r.error);
+            });
+        }
+        function dbPutByDate(rec) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction([storeName], 'readwrite');
+                const st = tx.objectStore(storeName);
+                const g = st.index('date').get(rec.date);
+                g.onsuccess = () => {
+                    const out = { ...rec };
+                    delete out.id;
+                    if (g.result) out.id = g.result.id;
+                    st.put(out);
+                };
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        function dbDeleteByDate(date) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction([storeName], 'readwrite');
+                const st = tx.objectStore(storeName);
+                const g = st.index('date').get(date);
+                g.onsuccess = () => { if (g.result) st.delete(g.result.id); };
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(dbName, 1);
+                
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve();
+                };
+                
+                request.onupgradeneeded = (e) => {
+                    const store = e.target.result.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
+                    store.createIndex('date', 'date', { unique: true });
+                };
+            });
+        }
+
+        // 工具函數
+        function showMessage() {
+            const msg = document.getElementById('successMsg');
+            msg.classList.add('show');
+            setTimeout(() => msg.classList.remove('show'), 2000);
+        }
+
+        // 取得手機/當地的日期（不用 UTC，避免台灣早上 8 點前變成前一天）
+        function getLocalDateStr(d = new Date()) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function setTodayDate() {
+            document.getElementById('inputDate').value = getLocalDateStr();
+        }
+
+        // 依手機時間判斷：中午 12 點前＝早上，12 點後＝晚上
+        function getAutoPeriod() {
+            return new Date().getHours() < 12 ? 'am' : 'pm';
+        }
+
+        let manualPeriod = false; // 使用者自己按過早上/晚上後，就不再自動切換
+
+        function setPeriod(period) {
+            currentTime = period;
+            document.querySelectorAll('#input .time-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.time === period);
+            });
+            document.getElementById('timeTitle').textContent =
+                period === 'am' ? '🌅 早上測量' : '🌙 晚上測量';
+            updateClock();
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const week = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()];
+            const auto = manualPeriod ? '' : '（已自動選擇）';
+            document.getElementById('nowClock').textContent =
+                `🕐 現在 ${now.getMonth() + 1}月${now.getDate()}日 星期${week} ${hh}:${mm} ${auto}`;
+        }
+
+        function formIsEmpty() {
+            return ['sys1', 'dia1', 'hr1', 'sys2', 'dia2', 'hr2']
+                .every(id => !document.getElementById(id).value);
+        }
+
+        // 重新依現在時間更新日期與時段
+        function refreshByNow() {
+            if (!formIsEmpty()) { updateClock(); return; } // 正在填寫就不要打斷
+            setTodayDate();
+            if (!manualPeriod) setPeriod(getAutoPeriod());
+            updateClock();
+        }
+
+        function calculateAverage(val1, val2) {
+            if (!val1 || !val2) return null;
+            return Math.round((parseInt(val1) + parseInt(val2)) / 2);
+        }
+
+        // 時段選擇
+        document.querySelectorAll('#input .time-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                manualPeriod = true;
+                setPeriod(btn.dataset.time);
+                resetForm();
+            });
+        });
+
+        // 保存紀錄
+        async function saveRecord() {
+            const date = document.getElementById('inputDate').value;
+            
+            if (!date) {
+                alert('請選擇日期');
+                return;
+            }
+
+            const sys1 = document.getElementById('sys1').value;
+            const dia1 = document.getElementById('dia1').value;
+            const hr1 = document.getElementById('hr1').value;
+            const sys2 = document.getElementById('sys2').value;
+            const dia2 = document.getElementById('dia2').value;
+            const hr2 = document.getElementById('hr2').value;
+
+            // 檢查是否至少有一次測量數據
+            if (!sys1 || !dia1) {
+                alert('請至少填入第1次測量的血壓數據');
+                return;
+            }
+
+            const newMeasurement = {
+                m1: { sys: parseInt(sys1), dia: parseInt(dia1), hr: parseInt(hr1) || 0 },
+                m2: { sys: parseInt(sys2) || null, dia: parseInt(dia2) || null, hr: parseInt(hr2) || 0 }
+            };
+
+            const transaction = db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            const index = store.index('date');
+            const request = index.get(date);
+
+            request.onsuccess = () => {
+                const existingRecord = request.result;
+                let recordToSave;
+
+                if (existingRecord) {
+                    // 更新現有紀錄
+                    recordToSave = existingRecord;
+                    recordToSave[currentTime] = newMeasurement;
+                    recordToSave.updatedAt = Date.now();
+                    store.put(recordToSave);
+                } else {
+                    // 新增紀錄
+                    recordToSave = { date: date };
+                    recordToSave[currentTime] = newMeasurement;
+                    recordToSave.updatedAt = Date.now();
+                    store.add(recordToSave);
+                }
+
+                markPending(date);
+                recordsPage = 1;
+                statsPage = 1;
+                showMessage();
+                resetForm();
+                loadRecords();
+                loadStats();
+                scheduleSync();
+            };
+        }
+
+        function resetForm() {
+            document.getElementById('sys1').value = '';
+            document.getElementById('dia1').value = '';
+            document.getElementById('hr1').value = '';
+            document.getElementById('sys2').value = '';
+            document.getElementById('dia2').value = '';
+            document.getElementById('hr2').value = '';
+        }
+
+        // 加載記錄
+        async function loadRecords() {
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
+
+            request.onsuccess = () => {
+                const allRecords = request.result.sort((a, b) => new Date(b.date) - new Date(a.date));
+                const container = document.getElementById('recordsList');
+
+                if (allRecords.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><p>還沒有紀錄，先新增一筆吧</p></div>';
+                    renderPager('records', null);
+                    return;
+                }
+
+                const pg = paginate(allRecords, recordsPage);
+                recordsPage = pg.page;
+                const records = pg.items;
+                renderPager('records', pg);
+
+                container.innerHTML = records.map(record => {
+                    const dateObj = new Date(record.date);
+                    const weekday = ['日', '一', '二', '三', '四', '五', '六'][dateObj.getDay()];
+                    
+                    let html = `
+                        <div class="record-card">
+                            <div class="record-header">
+                                <div>
+                                    <div class="record-date-text">${record.date}</div>
+                                    <div class="record-date-sub">週${weekday}</div>
+                                </div>
+                                <div class="record-actions">
+                                    <button class="btn-small btn-edit" onclick="editRecord(${record.id})">編輯</button>
+                                    <button class="btn-small btn-delete" onclick="deleteRecord(${record.id})">刪除</button>
+                                </div>
+                            </div>
+                    `;
+
+                    // 早上紀錄
+                    if (record.am) {
+                        const amAvg = calculateAverage(record.am.m1.sys, record.am.m2.sys);
+                        const amDiaAvg = calculateAverage(record.am.m1.dia, record.am.m2.dia);
+                        const amHrAvg = calculateAverage(record.am.m1.hr, record.am.m2.hr);
+
+                        html += `
+                            <div class="time-display">
+                                <div class="time-label">🌅 早上</div>
+                                <div class="measurement-items">
+                                    <div class="measurement-item">
+                                        <div class="measurement-item-label">第1次</div>
+                                        <div class="measurement-item-value">${record.am.m1.sys}/${record.am.m1.dia}<small>mmHg</small></div>
+                                        ${record.am.m1.hr ? `<div class="measurement-item-hr">❤️ ${record.am.m1.hr} bpm</div>` : ''}
+                                    </div>
+                                    ${record.am.m2.sys ? `
+                                    <div class="measurement-item">
+                                        <div class="measurement-item-label">第2次</div>
+                                        <div class="measurement-item-value">${record.am.m2.sys}/${record.am.m2.dia}<small>mmHg</small></div>
+                                        ${record.am.m2.hr ? `<div class="measurement-item-hr">❤️ ${record.am.m2.hr} bpm</div>` : ''}
+                                    </div>
+                                    ` : ''}
+                                    ${amAvg ? `
+                                    <div class="measurement-item" style="background: var(--secondary); border-left-color: var(--primary);">
+                                        <div class="measurement-item-label">📊 平均</div>
+                                        <div class="measurement-item-value">${amAvg}/${amDiaAvg}<small>mmHg</small></div>
+                                        ${amHrAvg ? `<div class="measurement-item-hr">❤️ ${amHrAvg} bpm</div>` : ''}
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    // 晚上紀錄
+                    if (record.pm) {
+                        const pmAvg = calculateAverage(record.pm.m1.sys, record.pm.m2.sys);
+                        const pmDiaAvg = calculateAverage(record.pm.m1.dia, record.pm.m2.dia);
+                        const pmHrAvg = calculateAverage(record.pm.m1.hr, record.pm.m2.hr);
+
+                        html += `
+                            <div class="time-display">
+                                <div class="time-label">🌙 晚上</div>
+                                <div class="measurement-items">
+                                    <div class="measurement-item pm">
+                                        <div class="measurement-item-label">第1次</div>
+                                        <div class="measurement-item-value">${record.pm.m1.sys}/${record.pm.m1.dia}<small>mmHg</small></div>
+                                        ${record.pm.m1.hr ? `<div class="measurement-item-hr">❤️ ${record.pm.m1.hr} bpm</div>` : ''}
+                                    </div>
+                                    ${record.pm.m2.sys ? `
+                                    <div class="measurement-item pm">
+                                        <div class="measurement-item-label">第2次</div>
+                                        <div class="measurement-item-value">${record.pm.m2.sys}/${record.pm.m2.dia}<small>mmHg</small></div>
+                                        ${record.pm.m2.hr ? `<div class="measurement-item-hr">❤️ ${record.pm.m2.hr} bpm</div>` : ''}
+                                    </div>
+                                    ` : ''}
+                                    ${pmAvg ? `
+                                    <div class="measurement-item pm" style="background: var(--secondary);">
+                                        <div class="measurement-item-label">📊 平均</div>
+                                        <div class="measurement-item-value">${pmAvg}/${pmDiaAvg}<small>mmHg</small></div>
+                                        ${pmHrAvg ? `<div class="measurement-item-hr">❤️ ${pmHrAvg} bpm</div>` : ''}
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    html += '</div>';
+                    return html;
+                }).join('');
+            };
+        }
+
+        // 編輯紀錄
+        let editingId = null;
+        let editingTime = null;
+
+        async function editRecord(id) {
+            editingId = id;
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.get(id);
+
+            request.onsuccess = () => {
+                const record = request.result;
+                const container = document.getElementById('editFormContainer');
+                
+                let html = `
+                    <div class="date-select" style="margin-bottom: 16px;">
+                        <label>日期</label>
+                        <input type="date" id="editDate" value="${record.date}" disabled style="background: var(--light-bg); cursor: not-allowed;">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                        <button type="button" class="time-btn edit-time-btn active" data-time="am" style="padding: 10px;">🌅 早上</button>
+                        <button type="button" class="time-btn edit-time-btn" data-time="pm" style="padding: 10px;">🌙 晚上</button>
+                    </div>
+                `;
+
+                // 早上
+                if (record.am) {
+                    html += `
+                        <div class="edit-time-section" data-time="am">
+                            <h3 style="font-size: 14px; margin-bottom: 12px; font-weight: 600;">早上</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                                <input type="number" id="editAmSys1" value="${record.am.m1.sys}" placeholder="收縮壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editAmDia1" value="${record.am.m1.dia}" placeholder="舒張壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editAmHr1" value="${record.am.m1.hr || ''}" placeholder="心跳" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <div></div>
+                                <input type="number" id="editAmSys2" value="${record.am.m2.sys || ''}" placeholder="收縮壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editAmDia2" value="${record.am.m2.dia || ''}" placeholder="舒張壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editAmHr2" value="${record.am.m2.hr || ''}" placeholder="心跳(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // 晚上
+                if (record.pm) {
+                    html += `
+                        <div class="edit-time-section" data-time="pm" style="display: none;">
+                            <h3 style="font-size: 14px; margin-bottom: 12px; font-weight: 600;">晚上</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                                <input type="number" id="editPmSys1" value="${record.pm.m1.sys}" placeholder="收縮壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmDia1" value="${record.pm.m1.dia}" placeholder="舒張壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmHr1" value="${record.pm.m1.hr || ''}" placeholder="心跳" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <div></div>
+                                <input type="number" id="editPmSys2" value="${record.pm.m2.sys || ''}" placeholder="收縮壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmDia2" value="${record.pm.m2.dia || ''}" placeholder="舒張壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmHr2" value="${record.pm.m2.hr || ''}" placeholder="心跳(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="edit-time-section" data-time="pm">
+                            <h3 style="font-size: 14px; margin-bottom: 12px; font-weight: 600;">晚上</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                                <input type="number" id="editPmSys1" placeholder="收縮壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmDia1" placeholder="舒張壓" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmHr1" placeholder="心跳" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <div></div>
+                                <input type="number" id="editPmSys2" placeholder="收縮壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmDia2" placeholder="舒張壓(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                                <input type="number" id="editPmHr2" placeholder="心跳(選填)" style="padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+                            </div>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = html;
+
+                // 綁定時段切換
+                document.querySelectorAll('.edit-time-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.edit-time-btn').forEach(b => b.classList.remove('active'));
+                        document.querySelectorAll('.edit-time-section').forEach(s => s.style.display = 'none');
+                        btn.classList.add('active');
+                        document.querySelector(`.edit-time-section[data-time="${btn.dataset.time}"]`).style.display = 'block';
+                    });
+                });
+
+                document.getElementById('editModal').classList.add('active');
+            };
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        async function saveEdit() {
+            const transaction = db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            const request = store.get(editingId);
+
+            request.onsuccess = () => {
+                const record = request.result;
+
+                // 更新早上
+                if (document.getElementById('editAmSys1') && document.getElementById('editAmSys1').value) {
+                    record.am = {
+                        m1: { 
+                            sys: parseInt(document.getElementById('editAmSys1').value), 
+                            dia: parseInt(document.getElementById('editAmDia1').value),
+                            hr: parseInt(document.getElementById('editAmHr1').value) || 0
+                        },
+                        m2: { 
+                            sys: parseInt(document.getElementById('editAmSys2').value) || null, 
+                            dia: parseInt(document.getElementById('editAmDia2').value) || null,
+                            hr: parseInt(document.getElementById('editAmHr2').value) || 0
+                        }
+                    };
+                }
+
+                // 更新晚上
+                if (document.getElementById('editPmSys1') && document.getElementById('editPmSys1').value) {
+                    record.pm = {
+                        m1: { 
+                            sys: parseInt(document.getElementById('editPmSys1').value), 
+                            dia: parseInt(document.getElementById('editPmDia1').value),
+                            hr: parseInt(document.getElementById('editPmHr1').value) || 0
+                        },
+                        m2: { 
+                            sys: parseInt(document.getElementById('editPmSys2').value) || null, 
+                            dia: parseInt(document.getElementById('editPmDia2').value) || null,
+                            hr: parseInt(document.getElementById('editPmHr2').value) || 0
+                        }
+                    };
+                }
+
+                record.updatedAt = Date.now();
+                markPending(record.date);
+                store.put(record);
+
+                transaction.oncomplete = () => {
+                    scheduleSync();
+                    closeEditModal();
+                    showMessage();
+                    loadRecords();
+                    loadStats();
+                };
+            };
+        }
+
+        // 刪除紀錄
+        async function deleteRecord(id) {
+            if (confirm('確定要刪除這筆紀錄嗎？')) {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const getReq = store.get(id);
+                getReq.onsuccess = () => {
+                    const rec = getReq.result;
+                    store.delete(id);
+                    if (rec) markPending(rec.date);
+                };
+
+                transaction.oncomplete = () => {
+                    showMessage();
+                    loadRecords();
+                    loadStats();
+                    scheduleSync();
+                };
+            }
+        }
+
+        // 加載統計表
+        async function loadStats() {
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
+
+            request.onsuccess = () => {
+                const allRecords = request.result.sort((a, b) => new Date(b.date) - new Date(a.date));
+                const pg = paginate(allRecords, statsPage);
+                statsPage = pg.page;
+                const records = pg.items.slice().reverse(); // 同一頁內由舊到新
+                renderPager('stats', allRecords.length ? pg : null);
+                const container = document.getElementById('statsTable');
+
+                if (records.length === 0) {
+                    container.innerHTML = '<div class="empty-state" style="padding: 40px;"><p>還沒有統計數據</p></div>';
+                    return;
+                }
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>早上<br/>mmHg</th>
+                                <th>早上<br/>bpm</th>
+                                <th>晚上<br/>mmHg</th>
+                                <th>晚上<br/>bpm</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                records.forEach(record => {
+                    let amSys = '-', amDia = '-', amHr = '-', pmSys = '-', pmDia = '-', pmHr = '-';
+
+                    if (record.am) {
+                        const amAvg = calculateAverage(record.am.m1.sys, record.am.m2.sys);
+                        const amDiaAvg = calculateAverage(record.am.m1.dia, record.am.m2.dia);
+                        const amHrAvg = calculateAverage(record.am.m1.hr, record.am.m2.hr);
+                        amSys = amAvg || record.am.m1.sys;
+                        amDia = amDiaAvg || record.am.m1.dia;
+                        amHr = amHrAvg || record.am.m1.hr || '-';
+                    }
+
+                    if (record.pm) {
+                        const pmAvg = calculateAverage(record.pm.m1.sys, record.pm.m2.sys);
+                        const pmDiaAvg = calculateAverage(record.pm.m1.dia, record.pm.m2.dia);
+                        const pmHrAvg = calculateAverage(record.pm.m1.hr, record.pm.m2.hr);
+                        pmSys = pmAvg || record.pm.m1.sys;
+                        pmDia = pmDiaAvg || record.pm.m1.dia;
+                        pmHr = pmHrAvg || record.pm.m1.hr || '-';
+                    }
+
+                    html += `
+                        <tr>
+                            <td class="stat-date">${record.date}</td>
+                            <td>${amSys}/${amDia}</td>
+                            <td>${amHr}</td>
+                            <td>${pmSys}/${pmDia}</td>
+                            <td>${pmHr}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table>`;
+                container.innerHTML = html;
+            };
+        }
+
+        // 匯出備份
+        document.getElementById('exportBtn').addEventListener('click', async () => {
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
+
+            request.onsuccess = () => {
+                const records = request.result;
+                const dataStr = JSON.stringify(records, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `血壓紀錄備份_${getLocalDateStr()}.json`;
+                link.click();
+                URL.revokeObjectURL(url);
+            };
+        });
+
+        // 匯入備份
+        document.getElementById('importBtn').addEventListener('click', () => {
+            document.getElementById('importFile').click();
+        });
+
+        document.getElementById('importFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                try {
+                    const records = JSON.parse(event.target.result);
+                    
+                    if (!Array.isArray(records)) {
+                        alert('檔案格式不正確');
+                        return;
+                    }
+
+                    const now = Date.now();
+                    for (const r of records) {
+                        if (!r || !r.date) continue;
+                        await dbPutByDate({ ...r, updatedAt: now });
+                        markPending(r.date);
+                    }
+                    alert('備份已成功匯入');
+                    loadRecords();
+                    loadStats();
+                    document.getElementById('importFile').value = '';
+                    scheduleSync();
+                } catch (error) {
+                    alert('檔案解析失敗，請檢查檔案格式');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // 清空所有紀錄
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            if (confirm('這會清空這支手機上的所有紀錄（雲端備份不會被刪除）。確定要清空嗎？')) {
+                if (confirm('最後確認：要清空這支手機的紀錄嗎？')) {
+                    const transaction = db.transaction([storeName], 'readwrite');
+                    const store = transaction.objectStore(storeName);
+                    store.clear();
+                    setPending({});
+
+                    transaction.oncomplete = () => {
+                        alert('這支手機的紀錄已清空');
+                        loadRecords();
+                        loadStats();
+                    };
+                }
+            }
+        });
+
+        // 事件監聽 - 導覽
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // 事件監聽 - 提交
+        document.getElementById('submitBtn').addEventListener('click', saveRecord);
+        document.getElementById('resetBtn').addEventListener('click', resetForm);
+        document.getElementById('saveEditBtn').addEventListener('click', saveEdit);
+
+        // ===== 分頁按鈕 =====
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.pager-btn');
+            if (!btn || btn.disabled) return;
+            const dir = parseInt(btn.dataset.dir, 10);
+            if (btn.dataset.pager === 'records') { recordsPage += dir; loadRecords(); }
+            else { statsPage += dir; loadStats(); }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ===== 雲端備份介面 =====
+        function fmtTime(ts) {
+            const d = new Date(ts);
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+        }
+
+        function renderCloud() {
+            const C = window.Cloud;
+            const S = C ? C.state : null;
+            const $ = id => document.getElementById(id);
+            let status, badge;
+
+            if (!S) {
+                status = '雲端功能載入中…（需要網路）';
+                badge = '☁️ 雲端：載入中';
+            } else if (!S.configured) {
+                status = '尚未設定雲端備份。\n請貼上 Firebase 設定，完成後就能用 Google 帳號備份。';
+                badge = '☁️ 雲端：尚未設定';
+            } else if (!S.user) {
+                status = S.ready ? '已設定，尚未登入。' : '正在連線雲端…';
+                badge = '☁️ 雲端：尚未登入';
+            } else {
+                status = `已登入：${S.user.email}` + (S.lastSync ? `\n上次同步：${fmtTime(S.lastSync)}` : '');
+                badge = S.syncing ? '☁️ 同步中…' : (S.lastSync ? `☁️ 已備份　${fmtTime(S.lastSync)}` : '☁️ 已登入');
+            }
+
+            $('cloudStatus').textContent = status;
+            $('syncBadge').textContent = badge;
+
+            const err = $('cloudError');
+            err.textContent = S ? S.error : '';
+            err.classList.toggle('show', !!(S && S.error));
+
+            $('cloudConfigBox').style.display = (S && !S.configured) ? 'block' : 'none';
+            $('cloudLoginBtn').style.display = (S && S.configured && S.ready && !S.user) ? 'block' : 'none';
+            $('cloudSyncBtn').style.display = (S && S.user) ? 'block' : 'none';
+            $('cloudSyncBtn').disabled = !!(S && S.syncing);
+            $('cloudLogoutBtn').style.display = (S && S.user) ? 'block' : 'none';
+            $('cloudResetCfgBtn').style.display = (S && S.configured && S.fromStorage) ? 'block' : 'none';
+        }
+        window.onCloudChange = renderCloud;
+
+        function parseFirebaseConfig(text) {
+            const cfg = {};
+            const re = /["']?([A-Za-z]+)["']?\s*:\s*["'`]([^"'`]*)["'`]/g;
+            let m;
+            while ((m = re.exec(text))) cfg[m[1]] = m[2];
+            return cfg;
+        }
+
+        document.getElementById('cloudSaveCfgBtn').addEventListener('click', () => {
+            const cfg = parseFirebaseConfig(document.getElementById('cloudConfigText').value);
+            if (!cfg.apiKey || !cfg.authDomain || !cfg.projectId) {
+                alert('設定內容不完整，請把 Firebase 主控台裡的 firebaseConfig 整段複製貼上（要有 apiKey、authDomain、projectId）。');
+                return;
+            }
+            if (window.Cloud) window.Cloud.saveConfig(cfg);
+        });
+        document.getElementById('cloudLoginBtn').addEventListener('click', () => window.Cloud && window.Cloud.login());
+        document.getElementById('cloudSyncBtn').addEventListener('click', () => window.Cloud && window.Cloud.sync());
+        document.getElementById('cloudLogoutBtn').addEventListener('click', () => {
+            if (window.Cloud && confirm('登出後，這支手機的紀錄仍會保留，只是暫停雲端同步。確定登出嗎？')) window.Cloud.logout();
+        });
+        document.getElementById('cloudResetCfgBtn').addEventListener('click', () => {
+            if (window.Cloud && confirm('要清除目前的 Firebase 設定並重新貼上嗎？（手機上的紀錄不會被刪除）')) window.Cloud.resetConfig();
+        });
+
+        // 初始化
+        async function init() {
+            await initDB();
+            window._dbReadyResolve();
+            renderCloud();
+            setTodayDate();
+            setPeriod(getAutoPeriod());
+            loadRecords();
+            loadStats();
+            setInterval(updateClock, 30000);
+            // 隔天或從背景切回來時，自動更新日期與早/晚
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) refreshByNow();
+            });
+            setInterval(refreshByNow, 60000);
+        }
+
+        init();
+    </script>
+
+    <script type="module">
+        // ===== Firestore 雲端同步 =====
+        // Firebase 專案「Blood Pressure」的設定，已內建，所有裝置不用再貼。
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyD31ACq4H9iHpYCubgi-Wp877jOvfWqjxE",
+            authDomain: "blood-pressure-c2ecc.firebaseapp.com",
+            projectId: "blood-pressure-c2ecc",
+            storageBucket: "blood-pressure-c2ecc.firebasestorage.app",
+            messagingSenderId: "278216825786",
+            appId: "1:278216825786:web:21b455167e878f6539db83"
+        };
+
+        const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
+        const CONFIG_KEY = 'bp_firebase_config';
+        const COLLECTION = 'bpRecords';
+
+        function getConfig() {
+            if (FIREBASE_CONFIG) return FIREBASE_CONFIG;
+            try {
+                const s = localStorage.getItem(CONFIG_KEY);
+                return s ? JSON.parse(s) : null;
+            } catch (e) { return null; }
+        }
+
+        const S = {
+            ready: false,
+            configured: !!getConfig(),
+            fromStorage: !FIREBASE_CONFIG && !!getConfig(),
+            user: null,
+            syncing: false,
+            lastSync: null,
+            error: ''
+        };
+
+        let fb = null, auth = null, fs = null, syncTimer = null, again = false;
+
+        function notify() { if (window.onCloudChange) window.onCloudChange(); }
+
+        function errMsg(e) {
+            const c = (e && e.code) || '';
+            if (c.includes('permission-denied')) return '雲端沒有存取權限：請到 Firebase 的 Firestore → 規則，貼上說明裡的安全規則並發布。';
+            if (c === 'auth/unauthorized-domain') return '這個網址還沒加入 Firebase 的「授權網域」：Authentication → 設定 → 授權網域 → 新增。';
+            if (c === 'auth/operation-not-supported-in-this-environment') return '這種開啟方式不支援 Google 登入，請改用 Chrome 或 Safari，並透過 https 網址開啟。';
+            if (c === 'auth/popup-blocked') return '登入視窗被瀏覽器擋住了，請允許彈出視窗後再按一次登入。';
+            if (c === 'auth/operation-not-allowed' || c === 'auth/configuration-not-found') return '還沒在 Firebase 啟用 Google 登入：Authentication → 登入方式 → Google。';
+            if (c.includes('unavailable')) return '目前連不上雲端，有網路時會自動重試。';
+            return '雲端發生問題：' + (c || (e && e.message) || e);
+        }
+
+        function clean(r) {
+            return JSON.parse(JSON.stringify({ date: r.date, am: r.am, pm: r.pm, updatedAt: r.updatedAt }));
+        }
+
+        async function init() {
+            const cfg = getConfig();
+            S.configured = !!cfg;
+            S.fromStorage = !FIREBASE_CONFIG && !!cfg;
+            if (!cfg) { notify(); return; }
+            if (S.ready) { notify(); return; }
+            try {
+                const [appM, authM, fsM] = await Promise.all([
+                    import(SDK + 'firebase-app.js'),
+                    import(SDK + 'firebase-auth.js'),
+                    import(SDK + 'firebase-firestore.js')
+                ]);
+                fb = { ...appM, ...authM, ...fsM };
+                const app = fb.initializeApp(cfg);
+                auth = fb.getAuth(app);
+                fs = fb.getFirestore(app);
+                S.ready = true;
+                S.error = '';
+                fb.onAuthStateChanged(auth, (u) => {
+                    S.user = u ? { email: u.email, name: u.displayName, uid: u.uid } : null;
+                    notify();
+                    if (u) sync();
+                });
+            } catch (e) {
+                console.error(e);
+                S.error = '雲端模組載入失敗（可能沒有網路，或設定內容有誤）。';
+            }
+            notify();
+        }
+
+        async function login() {
+            if (!S.ready) { S.error = '雲端還沒準備好，請確認網路後再試。'; notify(); return; }
+            if (location.protocol === 'file:') {
+                S.error = 'Google 登入無法在「直接點開檔案」的情況下使用，請把網頁放到 https 網址（例如 Firebase Hosting、GitHub Pages）再開啟。';
+                notify();
+                return;
+            }
+            try {
+                S.error = '';
+                await fb.signInWithPopup(auth, new fb.GoogleAuthProvider());
+            } catch (e) {
+                if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+                    S.error = errMsg(e);
+                }
+                notify();
+            }
+        }
+
+        async function logout() {
+            try { await fb.signOut(auth); } catch (e) { S.error = errMsg(e); notify(); }
+        }
+
+        async function saveConfig(cfg) {
+            try {
+                localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+            } catch (e) {
+                S.error = '無法儲存設定，請確認瀏覽器沒有開啟無痕模式。';
+                notify();
+                return;
+            }
+            await init();
+        }
+
+        function resetConfig() {
+            try { localStorage.removeItem(CONFIG_KEY); } catch (e) {}
+            location.reload();
+        }
+
+        function scheduleSync() {
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(sync, 800);
+        }
+
+        async function sync() {
+            if (!S.user || !fs) return;
+            if (!navigator.onLine) return;
+            if (S.syncing) { again = true; return; }
+            S.syncing = true;
+            S.error = '';
+            notify();
+            try {
+                await window.dbReady;
+                const col = fb.collection(fs, 'users', S.user.uid, COLLECTION);
+
+                // 1) 先把這支手機還沒上傳的變更（新增、修改、刪除）送上去
+                const pending = window.getPending();
+                const byDate = new Map((await window.dbAll()).map(r => [r.date, r]));
+                for (const [date, ts] of Object.entries(pending)) {
+                    const r = byDate.get(date);
+                    const payload = r
+                        ? clean({ ...r, updatedAt: r.updatedAt || ts })
+                        : { date, deleted: true, updatedAt: ts };
+                    await fb.setDoc(fb.doc(col, date), payload);
+                    window.clearPendingIfSame(date, ts);
+                }
+
+                // 2) 取回雲端資料：雲端比較新的就覆蓋本機
+                const snap = await fb.getDocs(col);
+                const cloud = new Map();
+                snap.forEach(d => cloud.set(d.id, d.data()));
+                const localMap = new Map((await window.dbAll()).map(r => [r.date, r]));
+                for (const [date, c] of cloud) {
+                    const l = localMap.get(date);
+                    const lu = (l && l.updatedAt) || 0;
+                    const cu = c.updatedAt || 0;
+                    if (c.deleted) {
+                        if (l && cu > lu) await window.dbDeleteByDate(date);
+                    } else if (!l || cu > lu) {
+                        await window.dbPutByDate({ ...c, date });
+                    }
+                }
+
+                // 3) 雲端沒有、或本機比較新的，補上傳（第一次登入會把舊紀錄全部備份上去）
+                for (const l of await window.dbAll()) {
+                    const c = cloud.get(l.date);
+                    if (!c || (l.updatedAt || 0) > (c.updatedAt || 0)) {
+                        let rec = l;
+                        if (!rec.updatedAt) {
+                            rec = { ...l, updatedAt: Date.now() };
+                            await window.dbPutByDate(rec);
+                        }
+                        await fb.setDoc(fb.doc(col, l.date), clean(rec));
+                    }
+                }
+
+                S.lastSync = Date.now();
+                window.loadRecords();
+                window.loadStats();
+            } catch (e) {
+                console.error(e);
+                S.error = errMsg(e);
+            }
+            S.syncing = false;
+            notify();
+            if (again) { again = false; sync(); }
+        }
+
+        window.Cloud = { state: S, init, login, logout, sync, scheduleSync, saveConfig, resetConfig };
+
+        window.addEventListener('online', () => { if (!S.ready) init(); else sync(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+
+        notify();
+        init();
+    </script>
+</body>
+</html>

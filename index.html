@@ -723,6 +723,10 @@
         .pager-info strong { font-size: 22px; font-weight: 700; }
         .pager-info span { font-size: 17px; font-weight: 600; }
         .pager-btn { font-size: 22px; font-weight: 700; padding: 18px 8px; }
+        .bp-slash { display: inline-block; margin: 0 0.28em; font-weight: 500; opacity: 0.55; }
+        .bp-input { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .input-field { min-width: 0; }
+        .input-field input { width: 100%; min-width: 0; box-sizing: border-box; }
     </style>
 </head>
 <body>
@@ -928,17 +932,18 @@ service cloud.firestore {
             const fmt = d => d.slice(5).replace('-', '/');
             const newest = fmt(pg.items[0].date);
             const oldest = fmt(pg.items[pg.items.length - 1].date);
-            const html = `
+            top.innerHTML = `
                 <div class="pager">
-                    <button type="button" class="pager-btn" data-pager="${kind}" data-dir="-1" ${pg.page <= 1 ? 'disabled' : ''}>◀ 上一頁</button>
                     <div class="pager-info">
                         <strong>第 ${pg.page} / ${pg.total} 頁</strong>
                         <span>${oldest} ～ ${newest}${pg.page === 1 ? '（最新）' : ''}</span>
                     </div>
+                </div>`;
+            bottom.innerHTML = `
+                <div class="pager">
+                    <button type="button" class="pager-btn" data-pager="${kind}" data-dir="-1" ${pg.page <= 1 ? 'disabled' : ''}>◀ 上一頁</button>
                     <button type="button" class="pager-btn" data-pager="${kind}" data-dir="1" ${pg.page >= pg.total ? 'disabled' : ''}>下一頁 ▶</button>
                 </div>`;
-            top.innerHTML = html;
-            bottom.innerHTML = html;
         }
 
         const PENDING_KEY = 'bp_pending';
@@ -1206,20 +1211,20 @@ service cloud.firestore {
                                 <div class="measurement-items">
                                     <div class="measurement-item">
                                         <div class="measurement-item-label">第1次</div>
-                                        <div class="measurement-item-value">${record.am.m1.sys}/${record.am.m1.dia}<small>mmHg</small></div>
+                                        <div class="measurement-item-value">${record.am.m1.sys}<span class="bp-slash">/</span>${record.am.m1.dia}<small>mmHg</small></div>
                                         ${record.am.m1.hr ? `<div class="measurement-item-hr">❤️ ${record.am.m1.hr} bpm</div>` : ''}
                                     </div>
                                     ${record.am.m2.sys ? `
                                     <div class="measurement-item">
                                         <div class="measurement-item-label">第2次</div>
-                                        <div class="measurement-item-value">${record.am.m2.sys}/${record.am.m2.dia}<small>mmHg</small></div>
+                                        <div class="measurement-item-value">${record.am.m2.sys}<span class="bp-slash">/</span>${record.am.m2.dia}<small>mmHg</small></div>
                                         ${record.am.m2.hr ? `<div class="measurement-item-hr">❤️ ${record.am.m2.hr} bpm</div>` : ''}
                                     </div>
                                     ` : ''}
                                     ${amAvg ? `
                                     <div class="measurement-item" style="background: var(--secondary); border-left-color: var(--primary);">
                                         <div class="measurement-item-label">📊 平均</div>
-                                        <div class="measurement-item-value">${amAvg}/${amDiaAvg}<small>mmHg</small></div>
+                                        <div class="measurement-item-value">${amAvg}<span class="bp-slash">/</span>${amDiaAvg}<small>mmHg</small></div>
                                         ${amHrAvg ? `<div class="measurement-item-hr">❤️ ${amHrAvg} bpm</div>` : ''}
                                     </div>
                                     ` : ''}
@@ -1240,20 +1245,20 @@ service cloud.firestore {
                                 <div class="measurement-items">
                                     <div class="measurement-item pm">
                                         <div class="measurement-item-label">第1次</div>
-                                        <div class="measurement-item-value">${record.pm.m1.sys}/${record.pm.m1.dia}<small>mmHg</small></div>
+                                        <div class="measurement-item-value">${record.pm.m1.sys}<span class="bp-slash">/</span>${record.pm.m1.dia}<small>mmHg</small></div>
                                         ${record.pm.m1.hr ? `<div class="measurement-item-hr">❤️ ${record.pm.m1.hr} bpm</div>` : ''}
                                     </div>
                                     ${record.pm.m2.sys ? `
                                     <div class="measurement-item pm">
                                         <div class="measurement-item-label">第2次</div>
-                                        <div class="measurement-item-value">${record.pm.m2.sys}/${record.pm.m2.dia}<small>mmHg</small></div>
+                                        <div class="measurement-item-value">${record.pm.m2.sys}<span class="bp-slash">/</span>${record.pm.m2.dia}<small>mmHg</small></div>
                                         ${record.pm.m2.hr ? `<div class="measurement-item-hr">❤️ ${record.pm.m2.hr} bpm</div>` : ''}
                                     </div>
                                     ` : ''}
                                     ${pmAvg ? `
                                     <div class="measurement-item pm" style="background: var(--secondary);">
                                         <div class="measurement-item-label">📊 平均</div>
-                                        <div class="measurement-item-value">${pmAvg}/${pmDiaAvg}<small>mmHg</small></div>
+                                        <div class="measurement-item-value">${pmAvg}<span class="bp-slash">/</span>${pmDiaAvg}<small>mmHg</small></div>
                                         ${pmHrAvg ? `<div class="measurement-item-hr">❤️ ${pmHrAvg} bpm</div>` : ''}
                                     </div>
                                     ` : ''}
@@ -1497,9 +1502,9 @@ service cloud.firestore {
                     html += `
                         <tr>
                             <td class="stat-date">${record.date.slice(5).replace('-', '/')}</td>
-                            <td>${amSys}/${amDia}</td>
+                            <td>${amSys}<span class="bp-slash">/</span>${amDia}</td>
                             <td>${amHr}</td>
-                            <td>${pmSys}/${pmDia}</td>
+                            <td>${pmSys}<span class="bp-slash">/</span>${pmDia}</td>
                             <td>${pmHr}</td>
                         </tr>
                     `;
